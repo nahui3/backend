@@ -30,3 +30,12 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# Файлы интерфейсов (содержимое; структура с .gitkeep в репозитории)
+files/*
+!files/android/.gitkeep
+!files/ios/.gitkeep
+!files/web/.gitkeep
+
+# Данные админки (при использовании docker-compose)
+data/

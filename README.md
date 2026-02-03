@@ -34,63 +34,60 @@ GET /api/v1/files/{platform}/{filename}
 
 ### Через Docker Compose (рекомендуется)
 
+Из папки **backend** запускаются оба сервиса: backend и админ-панель. Админка подтягивается из репозитория [nahui3/admin](https://github.com/nahui3/admin) при сборке образа (локально клонировать не нужно).
+
 ```bash
-cd ..
-docker-compose up backend
+cd backend
+docker compose up -d
 ```
 
-### Локально
+- **Backend API**: http://localhost:8080  
+- **Админ-панель**: http://localhost:8000/admin/
+
+Файлы интерфейсов и данные админки хранятся в папке `backend/`:
+- `files/` — общая директория файлов (android, ios, web)
+- `data/` — база SQLite и медиа админки (создаётся при первом запуске)
+
+Создание суперпользователя:
+```bash
+docker compose exec admin python manage.py createsuperuser
+```
+
+### Локально (только backend)
 
 ```bash
-# Установка зависимостей
 go mod download
-
-# Запуск сервера
 go run main.go
 ```
 
-Сервер запустится на порту 8080 (или из переменной окружения `PORT`).
+Сервер запустится на порту 8080 (или из переменной окружения `PORT`). Директория `files/` с подпапками `android/`, `ios/`, `web/` должна существовать.
 
 ## Переменные окружения
 
-- `PORT` - Порт для запуска сервера (по умолчанию: 8080)
+- `PORT` — порт сервера (по умолчанию: 8080)
 
 ## Структура файлов
 
-Файлы должны находиться в директории `/app/files` со следующей структурой:
+Файлы должны находиться в директории `files/` (внутри backend):
 
 ```
-/app/files/
-├── android/     # Файлы для Android
-├── ios/         # Файлы для iOS
-└── web/         # Файлы для Web
+backend/files/
+├── android/
+├── ios/
+└── web/
 ```
 
 ## Разработка
 
 ### Зависимости
 
-- `github.com/gorilla/mux` - HTTP роутер
-- `github.com/rs/cors` - CORS middleware
+- `github.com/gorilla/mux` — HTTP роутер
+- `github.com/rs/cors` — CORS middleware
 
-### Сборка
+### Сборка и тесты
 
 ```bash
 go build -o main .
-```
-
-### Тестирование
-
-```bash
-# Проверка health endpoint
 curl http://localhost:8080/health
-
-# Получение списка файлов
 curl http://localhost:8080/api/v1/files
-
-# Получение файлов для платформы
-curl http://localhost:8080/api/v1/files/android
-
-# Скачивание файла
-curl http://localhost:8080/api/v1/files/android/interface.json -o interface.json
 ```

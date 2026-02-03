@@ -1,0 +1,18 @@
+# Образ админки NAHUI: клонирование из репозитория (без локальной копии)
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+RUN git clone https://github.com/nahui3/admin.git admin
+
+WORKDIR /app/admin
+RUN pip install --no-cache-dir -r requirements.txt
+RUN mkdir -p /app/admin/media
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
