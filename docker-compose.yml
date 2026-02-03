@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nahui3-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./files:/app/files
+    environment:
+      - PORT=8080
+    restart: unless-stopped
+    networks:
+      - nahui3-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  admin:
+    build:
+      context: .
+      dockerfile: Dockerfile.admin
+    container_name: nahui3-admin
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./files:/app/files
+      - ./data/db.sqlite3:/app/admin/db.sqlite3
+      - ./data/media:/app/admin/media
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=k-$g$^r2ocn7%#x4ky#^+85xa+f75%^sk@=owryp1rvg)og8bm
+      - FILES_BASE_DIR=/app/files
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - nahui3-network
+
+networks:
+  nahui3-network:
+    driver: bridge
